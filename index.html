@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Shop - Blue & Orange Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', // Blue
+                        secondary: '#ea580c', // Orange
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f8fafc; }
+        .sidebar-dark { background: #0f172a; }
+        .active-link { background: #1e293b; border-left: 4px solid #ea580c; color: #fff !important; }
+        .glass-nav { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+        .product-card:hover { transform: translateY(-8px); }
+        .category-pill:hover { background: #ea580c; color: white; }
+        .active-cat { background: #ea580c; color: white; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        @media (max-width: 1024px) {
+            .sidebar-hidden { transform: translateX(-100%); }
+        }
+
+        .loader-spin {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ea580c;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- 🛒 কাস্টমার ইন্টারফেস -->
+    <div id="shop-view" class="min-h-screen">
+        <!-- নেভিগেশন -->
+        <header class="sticky top-0 z-50 glass-nav px-4 py-3">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <img id="c-logo" src="" class="w-12 h-12 rounded-2xl shadow-md object-cover">
+                    <h1 id="c-shop-name" class="text-xl font-black text-primary tracking-tight"></h1>
+                </div>
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button onclick="toggleCart()" class="relative p-3 bg-secondary/10 rounded-2xl text-secondary hover:bg-secondary hover:text-white transition-all duration-300">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold border-2 border-white">0</span>
+                    </button>
+                    <button onclick="openLogin()" class="p-3 bg-slate-100 rounded-2xl text-slate-500 hover:bg-primary hover:text-white transition-all"><i data-lucide="user"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 py-8">
+            <!-- ব্যানার সেকশন -->
+            <div id="banner-hero" class="relative h-64 md:h-[450px] rounded-[3rem] overflow-hidden mb-12 shadow-2xl group">
+                <img id="c-banner-img" src="" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent flex items-end p-8 md:p-16">
+                    <div class="text-white max-w-2xl animate-in slide-in-from-bottom-5 duration-700">
+                        <span class="inline-block bg-secondary px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4">এক্সক্লুসিভ অফার</span>
+                        <h2 id="c-banner-h" class="text-3xl md:text-7xl font-black mb-4 leading-tight"></h2>
+                        <p id="c-banner-d" class="text-sm md:text-xl opacity-80 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ক্যাটাগরি ফিল্টার -->
+            <div class="mb-10 overflow-x-auto pb-4 custom-scroll">
+                <div class="flex gap-4" id="category-filter-list">
+                    <!-- Categories -->
+                </div>
+            </div>
+
+            <!-- প্রোডাক্ট গ্রিড -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-10 bg-secondary rounded-full"></div>
+                    <h3 class="text-2xl md:text-3xl font-black text-primary">আমাদের সেরা কালেকশন</h3>
+                </div>
+            </div>
+
+            <div id="customer-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Products list will be injected here -->
+            </div>
+        </main>
+
+        <!-- ফুটার -->
+        <footer class="bg-slate-900 text-slate-400 py-12 px-4 mt-20">
+            <div class="max-w-7xl mx-auto text-center">
+                <p class="text-sm font-medium">© ২০২৪ সর্বস্বত্ব সংরক্ষিত - <span class="text-secondary" id="footer-name"></span></p>
+                <div class="flex justify-center gap-6 mt-6">
+                    <a href="#" class="hover:text-white"><i data-lucide="facebook"></i></a>
+                    <a href="#" class="hover:text-white"><i data-lucide="instagram"></i></a>
+                    <a href="#" class="hover:text-white"><i data-lucide="twitter"></i></a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 📊 অ্যাডমিন ড্যাশবোর্ড -->
+    <div id="admin-view" class="hidden min-h-screen flex bg-[#f8fafc]">
+        <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/50 z-[55] hidden lg:hidden"></div>
+
+        <aside id="admin-sidebar" class="w-72 sidebar-dark text-slate-400 flex flex-col fixed inset-y-0 left-0 z-[60] sidebar-hidden lg:transform-none transition-transform duration-300">
+            <div class="p-8 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center text-white font-black shadow-lg">M</div>
+                    <span class="text-white font-bold tracking-widest">ADMIN PRO</span>
+                </div>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-500"><i data-lucide="x"></i></button>
+            </div>
+            
+            <nav class="flex-grow p-4 space-y-1.5 overflow-y-auto">
+                <button onclick="setAdminTab('dash')" id="nav-dash" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-semibold transition active-link">
+                    <i data-lucide="layout-grid"></i> ড্যাশবোর্ড
+                </button>
+                <button onclick="setAdminTab('orders')" id="nav-orders" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-semibold transition hover:text-white">
+                    <i data-lucide="shopping-bag"></i> অর্ডারসমূহ
+                </button>
+                <button onclick="setAdminTab('products')" id="nav-products" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-semibold transition hover:text-white">
+                    <i data-lucide="package"></i> ইনভেন্টরি
+                </button>
+                <button onclick="setAdminTab('settings')" id="nav-settings" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-semibold transition hover:text-white">
+                    <i data-lucide="settings"></i> সেটিংস
+                </button>
+            </nav>
+
+            <div class="p-6 border-t border-slate-800">
+                <button onclick="logout()" class="w-full flex items-center justify-center gap-3 bg-red-500/10 text-red-500 py-4 rounded-2xl font-bold hover:bg-red-500 hover:text-white transition group">
+                    <i data-lucide="log-out"></i> লগআউট
+                </button>
+            </div>
+        </aside>
+
+        <main class="lg:ml-72 flex-grow min-h-screen">
+            <header class="bg-white border-b px-8 py-5 flex justify-between items-center sticky top-0 z-40">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 bg-slate-100 rounded-lg text-primary"><i data-lucide="menu"></i></button>
+                    <h2 class="text-xl font-black text-primary" id="tab-title">ড্যাশবোর্ড</h2>
+                </div>
+                <img id="admin-top-logo" src="" class="w-10 h-10 rounded-xl object-cover shadow-sm bg-slate-100">
+            </header>
+
+            <div class="p-4 md:p-8">
+                <!-- Dashboard Content (Same as previous but with Blue/Orange color accent) -->
+                <div id="tab-dash" class="admin-tab space-y-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-[2rem] border shadow-sm">
+                            <div class="w-12 h-12 bg-primary text-white rounded-2xl flex items-center justify-center mb-4"><i data-lucide="trending-up"></i></div>
+                            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">মোট বিক্রি</p>
+                            <h3 class="text-3xl font-black text-slate-800 mt-1" id="stat-revenue">৳০</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border shadow-sm">
+                            <div class="w-12 h-12 bg-secondary text-white rounded-2xl flex items-center justify-center mb-4"><i data-lucide="shopping-cart"></i></div>
+                            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">মোট অর্ডার</p>
+                            <h3 class="text-3xl font-black text-slate-800 mt-1" id="stat-total-orders">০</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border shadow-sm">
+                            <div class="w-12 h-12 bg-orange-500 text-white rounded-2xl flex items-center justify-center mb-4"><i data-lucide="clock"></i></div>
+                            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">পেন্ডিং</p>
+                            <h3 class="text-3xl font-black text-slate-800 mt-1" id="stat-pending">০</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border shadow-sm">
+                            <div class="w-12 h-12 bg-green-500 text-white rounded-2xl flex items-center justify-center mb-4"><i data-lucide="box"></i></div>
+                            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">স্টক আইটেম</p>
+                            <h3 class="text-3xl font-black text-slate-800 mt-1" id="stat-stock">০</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-products" class="admin-tab hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-black text-primary">ইনভেন্টরি</h3>
+                        <button onclick="openProductModal()" class="bg-secondary text-white px-6 py-4 rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-orange-200">
+                            <i data-lucide="plus"></i> নতুন প্রোডাক্ট
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" id="admin-p-list"></div>
+                </div>
+
+                <div id="tab-orders" class="admin-tab hidden">
+                    <div class="bg-white rounded-3xl border shadow-sm overflow-hidden overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 border-b">
+                                <tr>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase">আইডি</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase">কাস্টমার</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase">বিল</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase">স্ট্যাটাস</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-rows" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-settings" class="admin-tab hidden grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-[3rem] border shadow-sm space-y-6">
+                        <h3 class="text-lg font-black text-primary flex items-center gap-2 uppercase"><i data-lucide="settings"></i> জেনারেল সেটিংস</h3>
+                        <div class="space-y-4">
+                            <div><label class="text-[10px] font-bold text-slate-400 uppercase">শপ নাম</label><input type="text" id="s-name" class="w-full p-4 bg-slate-50 border rounded-2xl"></div>
+                            <div><label class="text-[10px] font-bold text-slate-400 uppercase">লোগো (গ্যালারি)</label>
+                                <div class="flex items-center gap-4 mt-1">
+                                    <div id="logo-preview" class="w-16 h-16 bg-slate-100 rounded-xl overflow-hidden border"></div>
+                                    <button onclick="document.getElementById('logo-upload').click()" class="bg-primary/10 text-primary px-4 py-2 rounded-xl text-xs font-bold">সিলেক্ট করুন</button>
+                                    <input type="file" id="logo-upload" class="hidden" onchange="uploadFile(this, 's-logo-url', 'logo-preview')">
+                                    <input type="hidden" id="s-logo-url">
+                                </div>
+                            </div>
+                            <div><label class="text-[10px] font-bold text-slate-400 uppercase">পিন</label><input type="password" id="s-pin" class="w-full p-4 bg-slate-50 border rounded-2xl"></div>
+                            <div><label class="text-[10px] font-bold text-slate-400 uppercase">WhatsApp</label><input type="text" id="s-wa" class="w-full p-4 bg-slate-50 border rounded-2xl"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-8">
+                        <div class="bg-white p-8 rounded-[3rem] border shadow-sm space-y-6">
+                            <h3 class="text-lg font-black text-secondary flex items-center gap-2 uppercase"><i data-lucide="table"></i> গুগল শিট URL</h3>
+                            <input type="text" id="s-gsheet" class="w-full p-4 bg-slate-50 border rounded-2xl text-xs" placeholder="Deployment URL">
+                        </div>
+                        <button onclick="saveAdminSettings()" class="w-full bg-secondary text-white py-6 rounded-[2rem] font-black text-lg shadow-xl shadow-orange-100 transition hover:scale-[1.02]">সেভ করুন</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 📦 প্রোডাক্ট মোডাল -->
+    <div id="p-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeProductModal()"></div>
+        <div class="bg-white w-full max-w-xl rounded-[3rem] p-10 relative shadow-2xl overflow-y-auto max-h-[90vh]">
+            <h3 class="text-2xl font-black text-primary mb-8" id="m-title">পণ্য যোগ করুন</h3>
+            <div class="space-y-5">
+                <input type="text" id="p-name" placeholder="নাম" class="w-full p-4 bg-slate-50 border rounded-2xl">
+                <textarea id="p-desc" placeholder="বিবরণ" class="w-full p-4 bg-slate-50 border rounded-2xl"></textarea>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="p-price" placeholder="আসল মূল্য" class="w-full p-4 bg-slate-50 border rounded-2xl">
+                    <input type="number" id="p-offer" placeholder="অফার মূল্য" class="w-full p-4 bg-slate-50 border rounded-2xl">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="p-stock" placeholder="স্টক" class="w-full p-4 bg-slate-50 border rounded-2xl">
+                    <select id="p-cat" class="w-full p-4 bg-slate-50 border rounded-2xl"></select>
+                </div>
+                <div id="p-img-box" onclick="document.getElementById('p-upload').click()" class="border-2 border-dashed border-slate-200 p-8 rounded-3xl text-center cursor-pointer hover:border-secondary transition">
+                    <p class="text-[10px] font-black text-slate-400">গ্যালারি থেকে ছবি সিলেক্ট করুন</p>
+                </div>
+                <input type="file" id="p-upload" class="hidden" onchange="uploadFile(this, 'p-img-url', 'p-img-box', true)">
+                <input type="hidden" id="p-img-url">
+                <button onclick="saveProductData()" class="w-full bg-primary text-white py-5 rounded-2xl font-black shadow-lg">নিশ্চিত করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔐 লগইন -->
+    <div id="login-modal" class="fixed inset-0 z-[200] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-md"></div>
+        <div class="bg-white w-full max-w-xs rounded-[3rem] p-10 relative shadow-2xl text-center">
+            <h2 class="text-xl font-black mb-6">অ্যাডমিন পিন</h2>
+            <input type="password" id="login-pin" maxlength="4" class="w-full text-center text-3xl p-4 bg-slate-50 border-none rounded-2xl mb-6 outline-none ring-2 ring-primary">
+            <button onclick="verifyLogin()" class="w-full bg-primary text-white py-4 rounded-2xl font-black">প্রবেশ</button>
+            <button onclick="closeLogin()" class="mt-4 text-slate-400 text-xs font-bold">বাতিল</button>
+        </div>
+    </div>
+
+    <!-- 🛒 কার্ট -->
+    <div id="cart-drawer" class="fixed inset-y-0 right-0 z-[100] w-full max-w-sm bg-white shadow-2xl transform translate-x-full transition-transform duration-500 flex flex-col">
+        <div class="p-8 border-b flex justify-between items-center">
+            <h3 class="font-black text-xl">আপনার কার্ট</h3>
+            <button onclick="toggleCart()" class="p-2 bg-slate-100 rounded-full"><i data-lucide="x"></i></button>
+        </div>
+        <div id="cart-items" class="flex-grow p-8 overflow-y-auto space-y-4"></div>
+        <div class="p-8 border-t space-y-6">
+            <div class="flex justify-between items-center"><span class="font-bold text-slate-400">সর্বমোট</span><span id="cart-total" class="font-black text-2xl">৳০</span></div>
+            <button onclick="checkoutOrder()" class="w-full bg-secondary text-white py-5 rounded-[2rem] font-black shadow-xl shadow-orange-100">অর্ডার করুন</button>
+        </div>
+    </div>
+
+    <script>
+        // --- অ্যাপ্লিকেশন ডেটা ---
+        let app = {
+            products: JSON.parse(localStorage.getItem('premium_v1_p')) || [
+                { id: 1, name: "Luxury Watch Ultra", desc: "প্রিমিয়াম মেটাল ডিজাইন ও স্মার্ট ফিচার সমৃদ্
